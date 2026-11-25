@@ -1,0 +1,17 @@
+# macOS system files
+.DS_Store
+
+# Python caching and bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Python virtual environments
+.venv/
+
+# Sensitive data / configuration (API keys, passwords)
+.env
+
+# IDE and Editor settings
+.vscode/

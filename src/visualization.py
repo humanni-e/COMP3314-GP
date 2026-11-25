@@ -5,6 +5,7 @@ Run AFTER experiment.py (which writes results_g3p7.npz).
   B. proj2d.png      – 2D scatter of each method's projection (8 classes)
   C. acc_vs_dim.png  – accuracy as we increase the number of kept dims
 """
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -23,7 +24,7 @@ def _plot_2d(ax, W, X, y, title, offset=0):
     ax.set_xticks([]); ax.set_yticks([])
 
 
-def viz_B_2d(npz='results_g3p7.npz', out='./visuals/proj2d.png'):
+def viz_B_2d(npz='./results/results_g3p7.npz', out='./visuals/proj2d.png'):
     d = np.load(npz)
     y_tr = d['y_tr']
     
@@ -60,7 +61,7 @@ def _acc_curve(W, X_tr, X_te, y_tr, y_te, d_max):
     return np.array(out)
 
 
-def viz_C_acc_curve(npz='results_g3p7.npz', out='./visuals/acc_vs_dim.png', d_max=120):
+def viz_C_acc_curve(npz='./results/results_g3p7.npz', out='./visuals/acc_vs_dim.png', d_max=120):
     d = np.load(npz)
     y_tr, y_te = d['y_tr'], d['y_te']
     curves = {
@@ -87,6 +88,7 @@ def viz_C_acc_curve(npz='results_g3p7.npz', out='./visuals/acc_vs_dim.png', d_ma
 # ---------- run all ----------
 
 if __name__ == '__main__':
+    os.makedirs('./visuals', exist_ok=True)
     viz_B_2d()
     viz_C_acc_curve()
     print('\nAll figures written to disk.')

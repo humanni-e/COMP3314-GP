@@ -2,6 +2,7 @@
 Recreation of (the linear rows of) Table 4 from Yan et al. 2007.
 Runs the experiment; saves projections to results_g3p7.npz for visualization.
 """
+import os
 import numpy as np
 import scipy.linalg
 from sklearn.datasets import fetch_olivetti_faces
@@ -169,6 +170,7 @@ def run_experiment(split_ratio, save_viz=False, viz_path=None):
     return res
 
 if __name__ == '__main__':
+    os.makedirs('./results', exist_ok=True)
     splits = [(3, 7), (4, 6), (5, 5)]
     all_res = {}
     for i, s in enumerate(splits):
@@ -176,7 +178,7 @@ if __name__ == '__main__':
         all_res[s] = run_experiment(
             s,
             save_viz=(i == 0),
-            viz_path='results_g3p7.npz',
+            viz_path='./results/results_g3p7.npz',
         )
 
     print(f"\n{'Algorithm':<12}", end='')
