@@ -5,7 +5,7 @@ Runs the experiment; saves projections to results_g3p7.npz for visualization.
 import os
 import numpy as np
 import scipy.linalg
-from sklearn.datasets import fetch_olivetti_faces
+from preprocessing import load_and_preprocess
 
 # ---------- core framework ----------
 
@@ -86,9 +86,8 @@ def best_over_dims(W_basis, X_tr, X_te, y_tr, y_te, d_max=None):
 
 def run_experiment(split_ratio, save_viz=False, viz_path=None):
     g, p = split_ratio
-    data = fetch_olivetti_faces(shuffle=True, random_state=42)
-    X = data.images.reshape(400, -1).T
-    y = data.target
+    X, y = load_and_preprocess(seed=42, use_hist_eq=False) # Set to false to not apply histogram equalization
+    
     N_c = len(np.unique(y))
 
     tr, te = [], []
