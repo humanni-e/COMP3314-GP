@@ -1,7 +1,12 @@
-# COMP3314-GP
-# Graph Embedding Framework Reproduction
-
+# COMP3314 Group Project
 A reproduction of the linear graph embedding methods (PCA, Fisherface, LPP, MFA) from Yan et al. (2007) on the ORL face dataset. 
+<p align="right">
+Hoe Young 3036385640<br>
+Liu Yian 3036293744<br>
+Tamim Sumaiya 3036087195<br>
+Yu Chung Yau 3036388783<br>
+</p>
+
 
 ## 1. Setup & Installation
 
