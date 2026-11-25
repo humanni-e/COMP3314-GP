@@ -6,7 +6,6 @@ import numpy as np
 import scipy.linalg
 from sklearn.datasets import fetch_olivetti_faces
 
-
 # ---------- core framework ----------
 
 def graph_embed(X, L, B, d_out):
@@ -17,18 +16,15 @@ def graph_embed(X, L, B, d_out):
     eigvals, eigvecs = scipy.linalg.eigh(XLX, XBX)
     return eigvecs[:, np.argsort(eigvals)[:d_out]]
 
-
 def knn_acc(Y_tr, Y_te, y_tr, y_te):
     """1-NN accuracy via squared distances."""
     d2 = (np.sum(Y_te**2, 0)[:, None] + np.sum(Y_tr**2, 0)[None, :]
           - 2 * Y_te.T @ Y_tr)
     return np.mean(y_te == y_tr[np.argmin(d2, axis=1)])
 
-
 def pairwise_dist(X):
     sq = np.sum(X**2, 0)
     return np.sqrt(np.maximum(sq[:, None] + sq[None, :] - 2 * X.T @ X, 0))
-
 
 # ---------- graph builders ----------
 
@@ -42,7 +38,6 @@ def lda_graphs(y):
     B = np.eye(N) - np.ones((N, N)) / N
     return L, B
 
-
 def mfa_graphs(X, y, k1, k2):
     N = X.shape[1]
     D = pairwise_dist(X)
@@ -50,7 +45,6 @@ def mfa_graphs(X, y, k1, k2):
     for c in np.unique(y):
         idx_c = np.where(y == c)[0]
         for i in idx_c:
-            # *** FIXED: use global index i, not the local enumerate counter ***
             order = np.argsort(D[i, idx_c])
             nbrs = idx_c[order[1:k1 + 1]]
             W[i, nbrs] = W[nbrs, i] = 1.0
@@ -62,19 +56,19 @@ def mfa_graphs(X, y, k1, k2):
             Wp[i, j] = Wp[j, i] = 1.0
     return np.diag(W.sum(1)) - W, np.diag(Wp.sum(1)) - Wp
 
-
 def lpp_graphs(X, k):
     N = X.shape[1]
     D = pairwise_dist(X)
-    t = np.mean(D[D > 0])
+    # BUG FIX 1: Bandwidth must be the mean of SQUARED distances
+    t = np.mean(D[D > 0]**2) 
     W = np.zeros((N, N))
     for i in range(N):
         nbrs = np.argsort(D[i])[1:k + 1]
         W[i, nbrs] = np.exp(-D[i, nbrs]**2 / t)
-        W[nbrs, i] = W[i, nbrs]
+    # BUG FIX 2: Symmetrize without overwriting stronger weights
+    W = np.maximum(W, W.T) 
     Dw = np.diag(W.sum(1))
     return Dw - W, Dw
-
 
 def best_over_dims(W_basis, X_tr, X_te, y_tr, y_te, d_max=None):
     """Try prefix lengths 1..d_max; return (best_acc, best_dim)."""
@@ -86,7 +80,6 @@ def best_over_dims(W_basis, X_tr, X_te, y_tr, y_te, d_max=None):
         if acc > best_acc:
             best_acc, best_d = acc, d
     return best_acc, best_d
-
 
 # ---------- the experiment ----------
 
@@ -129,19 +122,27 @@ def run_experiment(split_ratio, save_viz=False, viz_path=None):
     projections['W_fish'] = W_fish
 
     # LPP (best over k and dimension)
+    # BUG FIX 3: LPP uses N-1 dimensions, and k must start at 2 and cap at min_c-1
+    d_lpp = min(N_train - 1, 200)
+    U_lpp = U[:, :d_lpp]
+    X_tr_lpp = U_lpp.T @ X_tr_c
+    X_te_lpp = U_lpp.T @ X_te_c
+
+    min_c = int(np.min(np.bincount(y_tr)[np.bincount(y_tr) > 0]))
     best, best_W = (0.0, 1), None
-    for k in (3, 5, 10):
-        L, B = lpp_graphs(X_tr_pca, k)
-        W_lpp = graph_embed(X_tr_pca, L, B,
-                            d_out=min(N_train - 1, 200))
-        acc, d = best_over_dims(W_lpp, X_tr_pca, X_te_pca, y_tr, y_te)
+    for k in sorted(set([2, 3, 4, 5]) & set(range(2, min_c))):
+        L, B = lpp_graphs(X_tr_lpp, k)
+        W_lpp = graph_embed(X_tr_lpp, L, B, d_out=d_lpp)
+        acc, d = best_over_dims(W_lpp, X_tr_lpp, X_te_lpp, y_tr, y_te)
         if acc > best[0]:
             best, best_W = (acc, d), W_lpp
+    
     res['LPP'] = best
     projections['W_lpp'] = best_W
+    projections['X_tr_lpp'] = X_tr_lpp
+    projections['X_te_lpp'] = X_te_lpp
 
     # MFA (best over k1, k2 and dimension)
-    min_c = int(np.min(np.bincount(y_tr)[np.bincount(y_tr) > 0]))
     best, best_W = (0.0, 1), None
     for k1 in [k for k in (2, 3, 4, 5) if k <= min_c - 1]:
         for k2 in (20, 40, 80, 160):
@@ -166,7 +167,6 @@ def run_experiment(split_ratio, save_viz=False, viz_path=None):
         print(f"[saved viz data -> {viz_path}]")
 
     return res
-
 
 if __name__ == '__main__':
     splits = [(3, 7), (4, 6), (5, 5)]
