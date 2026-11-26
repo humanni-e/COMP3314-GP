@@ -43,17 +43,15 @@ PCA           |  77.9% (dim 43 ) |  85.8% (dim 35 ) |  92.0% (dim 40 )
 Fisherface    |  82.5% (dim 34 ) |  89.6% (dim 36 ) |  91.5% (dim 19 )
 LPP           |  58.2% (dim 64 ) |  67.5% (dim 71 ) |  77.0% (dim 80 )
 MFA           |  83.9% (dim 43 ) |  91.7% (dim 44 ) |  96.5% (dim 51 )
+--------------------------------------------------------------------
 Bayesian Face |  87.1% (dim -  ) |  91.7% (dim -  ) |  93.5% (dim -  )
 PCA+LDA       |  83.2% (dim 38 ) |  89.2% (dim 38 ) |  94.0% (dim 30 )
-PCA+MFA       |  87.1% (dim 46 ) |  90.4% (dim 29 ) |  96.5% (dim 49 )
-
-Extension:
-Algorithm    | G3/P7               | G4/P6               | G5/P5              
------------------------------------------------------------------
-KDA          |  84.6% (39)         |  88.3% (39)         |  93.5% (37)      
-KMFA         |  87.5% (43)         |  90.8% (54)         |  96.5% (86)      
-DATER        |  78.2% (20,10)      |  90.4% (15,10)      |  93.0% (18,8)    
-TMFA         |  79.6% (20,20)      |  89.6% (10,8)       |  93.0% (10,8)
+PCA+MFA       |  87.1% (dim 46 ) |  90.4% (dim 29 ) |  96.5% (dim 49 )      
+--------------------------------------------------------------------
+KDA           |  84.6% (39)      |  88.3% (39)      |  93.5% (37)      
+KMFA          |  87.5% (43)      |  90.8% (54)      |  96.5% (86)      
+DATER         |  78.2% (20,10)   |  90.4% (15,10)   |  93.0% (18,8)    
+TMFA          |  79.6% (20,20)   |  89.6% (10,8)    |  93.0% (10,8)
 ```
 
 >Note on discrepancies: Results are slightly lower than Yan et al. (2007) due to using scikit-learn's unaligned 64x64 Olivetti faces without histogram equalization, single-split evaluation (seed=42), and trimmed hyperparameter/tensor search grids for runtime practicality. LPP's drop reflects unsupervised sensitivity on unaligned data, while overall trends and conclusions match the paper.
