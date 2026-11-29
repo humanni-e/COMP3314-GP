@@ -1,12 +1,25 @@
 # COMP3314 Group Project
 A reproduction of the graph embedding methods (PCA, Fisherface, LPP, MFA, Bayesian Face, PCA+LDA, PCA+MFA, KDA, KMFA, DATER, TMFA) from Yan et al. (2007) on the ORL face dataset.
 <p align="right">
-Hoe Young 3036385640<br>
-Liu Yian 3036293744<br>
-Tamim Sumaiya 3036087195<br>
-Yu Chung Yau 3036388783<br>
+Hoe Young<br>
+Liu Yian<br>
+Tamim Sumaiya<br>
+Yu Chung Yau<br>
 </p>
 
+## Repository Structure
+```text
+.
+├── src/
+│   ├── preprocessing.py   # Data loading and image preprocessing utilities
+│   ├── experiment.py      # Linear methods and Bayesian Face experiments
+│   ├── experiment_ext.py  # Kernel (KDA, KMFA) and tensor (DATER, TMFA) experiments
+│   └── visualization.py   # 2D projection and accuracy-vs-dimension plot generators
+├── results/               # Saved experiment outputs (generated on run)
+├── visuals/               # Generated figures (generated on run)
+├── requirements.txt       # Python package dependencies
+└── README.md
+```
 
 ## 1. Setup & Installation
 
@@ -63,3 +76,6 @@ After running the visualization script, the following plots are generated in the
 
 **Accuracy vs. Dimension:**
 ![Accuracy vs Dimension](./visuals/acc_vs_dim.png)
+
+## AI Assistance Disclosure
+Parts of the extended method implementations, plotting utilities, and documentation drafts were developed with AI assistance (Gemini web interface models) and reviewed, debugged, tested, and verified by human. All experimental runs and reported results were generated and checked locally.
