@@ -42,11 +42,29 @@ def g8_p2(y, train_per, rng):
     return np.array(tr), np.array(te)
 
 
+def fit_span(X, y, d_out):
+    """PCA of these columns down to N - N_c.
+
+    The outer PCA space has 280 dimensions and this fit has 240 images, so the
+    smallest MFA eigenvectors are empty directions. N - N_c of the fit is 200,
+    which these images span.
+    """
+    n_cls = len(np.unique(y))
+    mu = X.mean(1, keepdims=True)
+    Xc = X - mu
+    U, S, _ = np.linalg.svd(Xc, full_matrices=False)
+    rank = int(np.sum(S > S[0] * 1e-8)) if S.size and S[0] > 0 else 0
+    r = min(max(X.shape[1] - n_cls, d_out), rank)
+    return U[:, :r], mu
+
+
 def grid_best(X, y, fit_idx, probe_idx, d_out):
     """Train each (k1, k2) on fit_idx and return the pair with the best probe score."""
     best_acc, best_pair = -1.0, (K1_GRID[0], K2_GRID[0])
     Xf, yf = X[:, fit_idx], y[fit_idx]
     Xp, yp = X[:, probe_idx], y[probe_idx]
+    U, mu = fit_span(Xf, yf, d_out)
+    Xf, Xp = U.T @ (Xf - mu), U.T @ (Xp - mu)
     for k1 in K1_GRID:
         for k2 in K2_GRID:
             L, B = mfa_graphs(Xf, yf, k1, k2)

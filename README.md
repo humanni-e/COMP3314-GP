@@ -75,13 +75,13 @@ TMFA          |  79.6% (20,20)   |  89.6% (10,8)    |  93.0% (10,8)
 
 >Note on discrepancies: Results are slightly lower than Yan et al. (2007) due to using scikit-learn's unaligned 64x64 Olivetti faces without histogram equalization, single-split evaluation (seed=42), and trimmed hyperparameter/tensor search grids for runtime practicality. LPP's drop reflects unsupervised sensitivity on unaligned data, while overall trends and conclusions match the paper.
 
-The k-search script is separate from the table above. It loads `data/olivettifaces.mat` in file order, shuffles once within each person, and scores five G8/P2 splits at dimension 39 with 1-nearest neighbor. PCA keeps N - Nc = 280 components. MFA is scored at the fixed pair (k1, k2) = (5, 40), at the pair chosen on a 6/2 split of the training images, and at the best pair on the test images. Mean accuracy ± standard deviation:
+The k-search script is separate from the table above. It loads `data/olivettifaces.mat` in file order, shuffles once within each person, and scores five G8/P2 splits at dimension 39 with 1-nearest neighbor. PCA keeps N - Nc = 280 components. MFA is scored at the fixed pair (k1, k2) = (5, 40), at the pair chosen on a 6/2 split of the training images after reducing those 6 images per person to 200 components, and at the best pair on the test images. Mean accuracy ± standard deviation:
 
 ```
 PCA                         94.5% ± 1.9
 LDA                         97.8% ± 2.4
 MFA, fixed k1=5, k2=40      97.8% ± 1.0
-MFA, k from validation      97.2% ± 1.6
+MFA, k from validation      94.2% ± 2.9
 MFA, best test-set pair     97.8% ± 1.0
 ```
 
